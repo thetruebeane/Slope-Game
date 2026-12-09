@@ -16,5 +16,13 @@
   "kv_namespaces": [
     { "binding": "AUTH", "id": "ae7059d4a58a43bcafae5b931e8434a5" }
   ],
+  // Live lockout switch, the same as the demo sites (gate/auth_gate.js, class LockState; runbook docs/lockout.md in
+  // thetruebeane/tests). One instance, named "lock". Without it only the slow KV keys (lock:slope.beane.ca, lock:all) worked.
+  "durable_objects": {
+    "bindings": [{ "name": "LOCK", "class_name": "LockState" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["LockState"] }
+  ],
   "previews": {}
 }

@@ -398,7 +398,12 @@ export default {
       return request.method === "HEAD" ? new Response(null, r) : r;
     }
     if (!isDemo) {
-      if (env.ASSETS) return env.ASSETS.fetch(request);
+      if (env.ASSETS) {
+        const res = await env.ASSETS.fetch(request);
+        if (request.method !== "GET" || !(res.headers.get("content-type") || "").startsWith("text/html")) return res;
+        const headers = new Headers(res.headers); headers.delete("content-length"); headers.delete("etag"); headers.set("cache-control", NO_STORE);
+        return new Response(withLockClient(await res.text()), { status: res.status, statusText: res.statusText, headers });
+      }
       return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": NO_STORE } });
     }
     if (DEMO_HTML === null) DEMO_HTML = withLockClient(HTML);
